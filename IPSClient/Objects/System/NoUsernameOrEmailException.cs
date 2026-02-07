@@ -1,8 +1,3 @@
 namespace IPSClient.Objects.System;
 
-public class NoUsernameOrEmailException : ApiException
-{
-    public NoUsernameOrEmailException(ExceptionResponse response) : base(response)
-    {
-    }
-}
+public class NoUsernameOrEmailException(ExceptionResponse response) : ApiException(response);

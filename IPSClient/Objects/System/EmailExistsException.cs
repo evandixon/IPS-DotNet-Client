@@ -1,8 +1,3 @@
 namespace IPSClient.Objects.System;
 
-public class EmailExistsException : ApiException
-{
-    public EmailExistsException(ExceptionResponse response) : base(response)
-    {
-    }
-}
+public class EmailExistsException(ExceptionResponse response) : ApiException(response);

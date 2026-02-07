@@ -20,14 +20,12 @@ public class Member
     public DateTime? lastPost { get; set; }
     public int profileViews { get; set; }
     public string birthday { get; set; }
+
     /// <summary>
     /// 
     /// </summary>
     /// <remarks>The API documentation says this is an array of <see cref="FieldGroup"/>, but is instead its own class with each property being of type <see cref="FieldGroup"/></remarks>
     public object customFields { get; set; }
 
-    public override string ToString()
-    {
-        return name;
-    }
+    public override string ToString() => name;
 }

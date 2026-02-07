@@ -39,9 +39,14 @@ internal class Program
                 for (int i = 7; i < args.Length; i++)
                 {
                     if (System.IO.File.Exists(args[i]))
-                        request.AddFile(Path.GetFileName(args[i]), System.IO.File.ReadAllBytes(args[i]));
+                    {
+                        request.AddFile(Path.GetFileName(args[i]), await System.IO.File.ReadAllBytesAsync(args[i]));
+                    }
                     else if (Directory.Exists(args[i]))
-                        foreach (var filename in Directory.GetFiles(args[i], "*", SearchOption.TopDirectoryOnly)) request.AddFile(Path.GetFileName(filename), System.IO.File.ReadAllBytes(filename));
+                    {
+                        foreach (var filename in Directory.GetFiles(args[i], "*", SearchOption.TopDirectoryOnly))
+                            request.AddFile(Path.GetFileName(filename), await System.IO.File.ReadAllBytesAsync(filename));
+                    }
                 }
                 await client.CreateFile(request);
             }
@@ -57,16 +62,21 @@ internal class Program
                     version = version
                 };
                 if (System.IO.File.Exists(changelog))
-                    request.changelog = System.IO.File.ReadAllText(changelog);
+                    request.changelog = await System.IO.File.ReadAllTextAsync(changelog);
                 else
                     request.changelog = changelog;
 
                 for (int i = 5; i < args.Length; i++)
                 {
                     if (System.IO.File.Exists(args[i]))
-                        request.AddFile(Path.GetFileName(args[i]), System.IO.File.ReadAllBytes(args[i]));
+                    {
+                        request.AddFile(Path.GetFileName(args[i]), await System.IO.File.ReadAllBytesAsync(args[i]));
+                    }
                     else if (Directory.Exists(args[i]))
-                        foreach (var filename in Directory.GetFiles(args[i], "*", SearchOption.TopDirectoryOnly)) request.AddFile(Path.GetFileName(filename), System.IO.File.ReadAllBytes(filename));
+                    {
+                        foreach (var filename in Directory.GetFiles(args[i], "*", SearchOption.TopDirectoryOnly))
+                            request.AddFile(Path.GetFileName(filename), await System.IO.File.ReadAllBytesAsync(filename));
+                    }
                 }
 
                 await client.CreateFileVersion(int.Parse(fileId), request);

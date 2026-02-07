@@ -49,7 +49,7 @@ public class ApiClient
     internal Dictionary<string, string> BuildParameterDictionary(object parameterObject)
     {
         var d = new Dictionary<string, string>();
-        foreach (var item in parameterObject?.GetType().GetTypeInfo().DeclaredProperties ?? Enumerable.Empty<PropertyInfo>())
+        foreach (var item in parameterObject?.GetType().GetTypeInfo().DeclaredProperties ?? [])
         {
             var t = item.PropertyType;
             var v = item.GetValue(parameterObject);
@@ -80,7 +80,7 @@ public class ApiClient
             else if (t == typeof(object))
                 d.Add(item.Name, JsonSerializer.Serialize(item.GetValue(parameterObject), JsonSerializerOptions));
             else
-                throw new NotSupportedException(string.Format("Unsupported property type: {0} on property {1}", t.Name, item.Name));
+                throw new NotSupportedException($"Unsupported property type: {t.Name} on property {item.Name}");
         }
         return d;
     }
@@ -92,23 +92,31 @@ public class ApiClient
         {
             var t = item.PropertyType;
             var v = item.GetValue(parameterObject);
-            if (v != null)
+            if (v is null)
+                continue;
+
+            if (v is IDictionary<int, string> dictionary)
             {
-                if (v is IDictionary<int, string>)
-                    foreach (var subitem in v as IDictionary<int, string>) multipart.Add(new StringContent(subitem.Value.ToString()), item.Name + $"[{subitem.Key}]");
-                else if (v is IDictionary<string, string>)
-                    foreach (var subitem in v as IDictionary<string, string>) multipart.Add(new StringContent(subitem.Value.ToString()), item.Name + $"[{subitem.Key}]");
-                else if (v is IDictionary<string, byte[]>)
+                foreach (var subitem in dictionary)
+                    multipart.Add(new StringContent(subitem.Value), item.Name + $"[{subitem.Key}]");
+            }
+            else if (v is IDictionary<string, string> dictionary1)
+            {
+                foreach (var subitem in dictionary1)
+                    multipart.Add(new StringContent(subitem.Value), item.Name + $"[{subitem.Key}]");
+            }
+            else if (v is IDictionary<string, byte[]> map)
+            {
+                foreach (var subitem in map)
                 {
-                    foreach (var subitem in v as IDictionary<string, byte[]>)
-                    {
-                        var content = new ByteArrayContent(subitem.Value);
-                        content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
-                        multipart.Add(content, item.Name + $"[{subitem.Key}]");
-                    }
+                    var content = new ByteArrayContent(subitem.Value);
+                    content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+                    multipart.Add(content, item.Name + $"[{subitem.Key}]");
                 }
-                else
-                    multipart.Add(new StringContent(v.ToString()), item.Name);
+            }
+            else
+            {
+                multipart.Add(new StringContent(v.ToString()), item.Name);
             }
         }
 
@@ -120,7 +128,7 @@ public class ApiClient
     /// </summary>
     /// <param name="endpoint"></param>
     /// <param name="verb"></param>
-    /// <param name="parameters">The request parameters, or null if there are no parameters</param>
+    /// <param name="request">The request parameters, or null if there are no parameters</param>
     /// <param name="type">Type of the response</param>
     /// <returns></returns>
     internal async Task<object> SendRequest(string endpoint, HttpMethod verb, object request, Type type)
@@ -141,42 +149,28 @@ public class ApiClient
         var body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
         if (response.IsSuccessStatusCode)
             return JsonSerializer.Deserialize(body, type, JsonSerializerOptions);
-        else
+
+        if (!string.IsNullOrEmpty(body) && body[0] == '{')
         {
-            if (!string.IsNullOrEmpty(body) && body[0] == '{')
+            var exception = JsonSerializer.Deserialize<ExceptionResponse>(body, JsonSerializerOptions)!;
+            throw exception.errorMessage switch
             {
-                var exception = JsonSerializer.Deserialize<ExceptionResponse>(body, JsonSerializerOptions);
-                switch (exception.errorMessage)
-                {
-                    case "INVALID_ID":
-                        throw new InvalidIdException(exception);
-                    case "INVALID_DATABASE":
-                        throw new DatabaseNotFoundException(exception);
-                    case "INVALID_VERSION":
-                        throw new InvalidVersionException(exception);
-                    case "USERNAME_EXISTS":
-                        throw new UsernameExistsException(exception);
-                    case "EMAIL_EXISTS":
-                        throw new EmailExistsException(exception);
-                    case "INVALID_GROUP":
-                        throw new InvalidGroupException(exception);
-                    case "NO_USERNAME_OR_EMAIL":
-                        throw new NoUsernameOrEmailException(exception);
-                    case "NO_PASSWORD":
-                        throw new NoPasswordException(exception);
-                    case "NO_CATEGORY_OR_ALBUM":
-                        throw new ApiException(exception);
-                    default:
-                        throw new ApiException(exception);
-                }
-            }
-            else
-            {
-                // Could not read response as error object
-                response.EnsureSuccessStatusCode();
-                throw new Exception($"Api call failed with status code '{response.StatusCode}' and response.EnsureSuccessStatusCode should have thrown.");
-            }
+                "INVALID_ID" => new InvalidIdException(exception),
+                "INVALID_DATABASE" => new DatabaseNotFoundException(exception),
+                "INVALID_VERSION" => new InvalidVersionException(exception),
+                "USERNAME_EXISTS" => new UsernameExistsException(exception),
+                "EMAIL_EXISTS" => new EmailExistsException(exception),
+                "INVALID_GROUP" => new InvalidGroupException(exception),
+                "NO_USERNAME_OR_EMAIL" => new NoUsernameOrEmailException(exception),
+                "NO_PASSWORD" => new NoPasswordException(exception),
+                "NO_CATEGORY_OR_ALBUM" => new ApiException(exception),
+                _ => new ApiException(exception)
+            };
         }
+
+        // Could not read response as error object
+        response.EnsureSuccessStatusCode();
+        throw new Exception($"Api call failed with status code '{response.StatusCode}' and response.EnsureSuccessStatusCode should have thrown.");
     }
 
     /// <summary>
@@ -185,9 +179,9 @@ public class ApiClient
     /// <typeparam name="T">Type of the response</typeparam>
     /// <param name="endpoint"></param>
     /// <param name="verb"></param>
-    /// <param name="parameters">The request parameters, or null if there are no parameters</param>
+    /// <param name="request">The request parameters, or null if there are no parameters</param>
     /// <returns></returns>
-    internal async Task<T> SendRequest<T>(string endpoint, HttpMethod verb, object request) where T : class
+    internal async Task<T> SendRequest<T>(string endpoint, HttpMethod verb, object request = null) where T : class
     {
         return await SendRequest(endpoint, verb, request, typeof(T)) as T;
     }
@@ -199,7 +193,7 @@ public class ApiClient
     /// </summary>
     public async Task<HelloResponse> Hello()
     {
-        return await SendRequest<HelloResponse>("core/hello", HttpMethod.Get, null);
+        return await SendRequest<HelloResponse>("core/hello", HttpMethod.Get);
     }
 
     #region Groups
@@ -221,8 +215,7 @@ public class ApiClient
     {
         return await SendRequest<Group>(
             $"core/groups/{groupID}",
-            HttpMethod.Get,
-            null);
+            HttpMethod.Get);
     }
 
     /// <summary>
@@ -234,8 +227,7 @@ public class ApiClient
     {
         await SendRequest<Group>(
             $"core/groups/{groupId}",
-            HttpMethod.Delete,
-            null);
+            HttpMethod.Delete);
     }
     #endregion
 
@@ -258,8 +250,7 @@ public class ApiClient
     {
         return await SendRequest<Member>(
             $"core/members/{memberID}",
-            HttpMethod.Get,
-            null);
+            HttpMethod.Get);
     }
 
     /// <summary>
@@ -304,8 +295,7 @@ public class ApiClient
     {
         await SendRequest<object>(
             $"core/members/{memberID}",
-            HttpMethod.Delete,
-            null);
+            HttpMethod.Delete);
     }
 
     #endregion
@@ -332,8 +322,7 @@ public class ApiClient
     {
         return await SendRequest<Category>(
             $"downloads/category/{categoryId}",
-            HttpMethod.Get,
-            null);
+            HttpMethod.Get);
     }
 
     #endregion
@@ -405,8 +394,7 @@ public class ApiClient
     {
         return await SendRequest<GetPageResponse>(
             $"cms/records/{databaseId}/{recordId}",
-            HttpMethod.Get,
-            null);
+            HttpMethod.Get);
     }
 
     public async Task<GetPageResponse> CreatePage(int databaseId, CreatePageRequest request)
@@ -437,8 +425,7 @@ public class ApiClient
     {
         return await SendRequest<Album>(
             $"gallery/albums/{albumId}",
-            HttpMethod.Get,
-            null);
+            HttpMethod.Get);
     }
 
     public PagedResultSet<Image> GetImages(GetImagesRequest request)
@@ -450,8 +437,7 @@ public class ApiClient
     {
         return await SendRequest<Image>(
             $"gallery/images/{imageId}",
-            HttpMethod.Get,
-            null);
+            HttpMethod.Get);
     }
 
     public async Task<Image> CreateImage(CreateImageRequest request)
@@ -482,8 +468,7 @@ public class ApiClient
     {
         await SendRequest<Image>(
             $"gallery/images/{imageId}",
-            HttpMethod.Delete,
-            null);
+            HttpMethod.Delete);
     }
     #endregion
 }

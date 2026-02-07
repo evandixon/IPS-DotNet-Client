@@ -2,10 +2,6 @@ namespace IPSClient.Objects.Gallery;
 
 public class CreateImageRequest
 {
-    public CreateImageRequest()
-    {
-    }
-
     /// <param name="album">The ID number of the album the image should be created in - not required if category is provided (only provide one or the other)</param>
     /// <param name="category">The ID number of the category the image should be created in - not required if album is provided (only provide one or the other)</param>
     /// <param name="author">The ID number of the member uploading the image (0 for guest)</param>

@@ -7,27 +7,14 @@ namespace IPSClient;
 /// 
 /// </summary>
 /// <typeparam name="T">The type of each item in the response</typeparam>
-public class PagedResultSet<T> : ICollection, IEnumerable<T>, IEnumerator<T>
+public class PagedResultSet<T>(ApiClient _client, string _endpoint, HttpMethod _verb, IPagedRequest _request) : ICollection, IEnumerable<T>, IEnumerator<T>
     where T : class
 {
-    public PagedResultSet(ApiClient client, string endpoint, HttpMethod verb, IPagedRequest request)
-    {
-        _client = client;
-        _endpoint = endpoint;
-        _verb = verb;
-        _request = request;
-        CurrentIndex = -1;
-    }
-
-    private ApiClient _client;
-    private string _endpoint;
-    private HttpMethod _verb;
-    private IPagedRequest _request;
     private int? _pageSize;
     private int? _totalSize;
     private int? _totalPages;
 
-    private int CurrentIndex { get; set; }
+    private int CurrentIndex { get; set; } = -1;
     private List<T> Results { get; set; }
 
     private int PageSize
@@ -102,7 +89,8 @@ public class PagedResultSet<T> : ICollection, IEnumerable<T>, IEnumerator<T>
         get
         {
             // Request additional data if necessary
-            if (Results.Count <= CurrentIndex || Results[CurrentIndex] == null) RequestPage((int)Math.Floor((double)CurrentIndex / PageSize));
+            if (Results.Count <= CurrentIndex || Results[CurrentIndex] == null)
+                RequestPage((int)Math.Floor((double)CurrentIndex / PageSize));
 
             // Return the current item
             return Results[CurrentIndex];
@@ -135,18 +123,15 @@ public class PagedResultSet<T> : ICollection, IEnumerable<T>, IEnumerator<T>
         {
             if (_totalSize.HasValue)
                 return _totalSize.Value;
-            else
-            {
-                RequestPage(0);
-                return _totalSize.Value;
-            }
+            RequestPage(0);
+            return _totalSize.Value;
         }
     }
 
 
     public bool IsSynchronized => false;
 
-    public object SyncRoot => new object();
+    public object SyncRoot => new();
 
     public void CopyTo(Array array, int index)
     {
@@ -159,7 +144,8 @@ public class PagedResultSet<T> : ICollection, IEnumerable<T>, IEnumerator<T>
         for (int i = index; i < _totalSize; i++)
         {
             array.SetValue(Current, i);
-            if (!MoveNext()) break;
+            if (!MoveNext())
+                break;
         }
         CurrentIndex = current;
     }

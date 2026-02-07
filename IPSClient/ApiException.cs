@@ -2,12 +2,7 @@ using IPSClient.Objects;
 
 namespace IPSClient;
 
-public class ApiException : Exception
+public class ApiException(ExceptionResponse response) : Exception
 {
-    public ApiException(ExceptionResponse response)
-    {
-        Response = response;
-    }
-
-    public ExceptionResponse Response { get; set; }
+    public ExceptionResponse Response { get; set; } = response;
 }

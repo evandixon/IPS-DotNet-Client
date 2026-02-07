@@ -20,8 +20,5 @@ public class Group
     /// </summary>
     public string formattedName { get; set; }
 
-    public override string ToString()
-    {
-        return name;
-    }
+    public override string ToString() => name;
 }

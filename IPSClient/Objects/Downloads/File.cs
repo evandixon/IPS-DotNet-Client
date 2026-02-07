@@ -27,8 +27,5 @@ public class File
     public bool featured { get; set; }
     public string url { get; set; }
 
-    public override string ToString()
-    {
-        return title;
-    }
+    public override string ToString() => title;
 }

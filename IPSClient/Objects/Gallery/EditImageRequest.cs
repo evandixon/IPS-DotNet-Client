@@ -2,10 +2,6 @@ namespace IPSClient.Objects.Gallery;
 
 public class EditImageRequest
 {
-    public EditImageRequest()
-    {
-    }
-
     /// <summary>
     /// The ID number of the album the image should be created in - not required if category is provided (only provide one or the other)
     /// </summary>
