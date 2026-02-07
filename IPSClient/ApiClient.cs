@@ -4,20 +4,24 @@ using IPSClient.Objects.Forums;
 using IPSClient.Objects.Gallery;
 using IPSClient.Objects.Pages;
 using IPSClient.Objects.System;
-using Newtonsoft.Json;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Reflection;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace IPSClient
 {
     public class ApiClient
     {
+        private static readonly JsonSerializerOptions JsonSerializerOptions = new()
+        {
+            PropertyNameCaseInsensitive = true
+        };
+
         public ApiClient(string apiUrl, string apiKey, TimeSpan? timeout = null)
         {
             if (string.IsNullOrEmpty(apiUrl))
@@ -92,7 +96,7 @@ namespace IPSClient
                     }
                     else if (t == typeof(object))
                     {
-                        d.Add(item.Name, JsonConvert.SerializeObject(item.GetValue(parameterObject)));
+                        d.Add(item.Name, JsonSerializer.Serialize(item.GetValue(parameterObject), JsonSerializerOptions));
                     }
                     else
                     {
@@ -179,13 +183,13 @@ namespace IPSClient
             var body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
             if (response.IsSuccessStatusCode)
             {
-                return JsonConvert.DeserializeObject(body, type);
+                return JsonSerializer.Deserialize(body, type, JsonSerializerOptions);
             }
             else
             {
                 if (!string.IsNullOrEmpty(body) && body[0] == '{')
                 {
-                    var exception = JsonConvert.DeserializeObject<ExceptionResponse>(body);
+                    var exception = JsonSerializer.Deserialize<ExceptionResponse>(body, JsonSerializerOptions);
                     switch (exception.errorMessage)
                     {
                         case "INVALID_ID":

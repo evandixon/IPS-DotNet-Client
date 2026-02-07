@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="IPSClient/IPSClient.csproj" />
+  <Project Path="IPSConsole/IPSConsole.csproj" />
+</Solution>
