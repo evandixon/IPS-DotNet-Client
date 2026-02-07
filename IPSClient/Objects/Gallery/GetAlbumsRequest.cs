@@ -3,7 +3,7 @@ namespace IPSClient.Objects.Gallery;
 public class GetAlbumsRequest : IPagedRequest
 {
     /// <summary>
-    /// Comma-delimited list of categiry IDs - if provided, only albums in those categories are returned
+    /// Comma-delimited list of category IDs - if provided, only albums in those categories are returned
     /// </summary>
     public string categories { get; set; }
 

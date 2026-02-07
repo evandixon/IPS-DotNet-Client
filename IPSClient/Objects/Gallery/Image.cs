@@ -60,7 +60,7 @@ public class Image
     public string credit { get; set; }
 
     /// <summary>
-    /// The location where the picture was taken, if it was able to be retreived from the EXIF data
+    /// The location where the picture was taken, if it was able to be retrieved from the EXIF data
     /// </summary>
     public Geolocation location { get; set; }
 

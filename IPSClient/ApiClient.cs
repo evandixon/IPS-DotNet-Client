@@ -1,3 +1,4 @@
+using System.Globalization;
 using IPSClient.Objects;
 using IPSClient.Objects.Downloads;
 using IPSClient.Objects.Forums;
@@ -46,9 +47,9 @@ public class ApiClient
         return output.ToString();
     }
 
-    internal Dictionary<string, string> BuildParameterDictionary(object parameterObject)
+    private static Dictionary<string, string> BuildParameterDictionary(object parameterObject)
     {
-        var d = new Dictionary<string, string>();
+        var result = new Dictionary<string, string>();
         foreach (var item in parameterObject?.GetType().GetTypeInfo().DeclaredProperties ?? [])
         {
             var t = item.PropertyType;
@@ -58,65 +59,75 @@ public class ApiClient
 
             if (t == typeof(string) || t == typeof(int?) || t == typeof(int))
             {
-                d.Add(item.Name, item.GetValue(parameterObject).ToString());
+                result.Add(item.Name, item.GetValue(parameterObject).ToString());
             }
             else if (t == typeof(bool?))
             {
                 if ((v as bool?).Value)
                 {
                     // True
-                    d.Add(item.Name, (1).ToString());
+                    result.Add(item.Name, (1).ToString());
                 }
                 else
                 {
                     // False
-                    d.Add(item.Name, (0).ToString());
+                    result.Add(item.Name, (0).ToString());
                 }
             }
             else if (t == typeof(DateTime?))
             {
-                if ((v as DateTime?).HasValue) d.Add(item.Name, (v as DateTime?).Value.ToString());
+                if ((v as DateTime?).HasValue)
+                    result.Add(item.Name, (v as DateTime?).Value.ToString(CultureInfo.InvariantCulture));
             }
             else if (t == typeof(object))
-                d.Add(item.Name, JsonSerializer.Serialize(item.GetValue(parameterObject), JsonSerializerOptions));
+            {
+                result.Add(item.Name, JsonSerializer.Serialize(item.GetValue(parameterObject), JsonSerializerOptions));
+            }
             else
+            {
                 throw new NotSupportedException($"Unsupported property type: {t.Name} on property {item.Name}");
+            }
         }
-        return d;
+        return result;
     }
 
-    internal MultipartFormDataContent BuildMultipart(object parameterObject)
+    private static MultipartFormDataContent BuildMultipart(object parameterObject)
     {
         var multipart = new MultipartFormDataContent();
         foreach (var item in parameterObject.GetType().GetTypeInfo().DeclaredProperties)
         {
             var t = item.PropertyType;
             var v = item.GetValue(parameterObject);
-            if (v is null)
-                continue;
-
-            if (v is IDictionary<int, string> dictionary)
+            switch (v)
             {
-                foreach (var subitem in dictionary)
-                    multipart.Add(new StringContent(subitem.Value), item.Name + $"[{subitem.Key}]");
-            }
-            else if (v is IDictionary<string, string> dictionary1)
-            {
-                foreach (var subitem in dictionary1)
-                    multipart.Add(new StringContent(subitem.Value), item.Name + $"[{subitem.Key}]");
-            }
-            else if (v is IDictionary<string, byte[]> map)
-            {
-                foreach (var subitem in map)
+                case null:
+                    continue;
+                case IDictionary<int, string> dictionary:
                 {
-                    var content = new ByteArrayContent(subitem.Value);
-                    content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
-                    multipart.Add(content, item.Name + $"[{subitem.Key}]");
+                    foreach (var subitem in dictionary)
+                        multipart.Add(new StringContent(subitem.Value), item.Name + $"[{subitem.Key}]");
+                    break;
                 }
-            }
-            else
-            {
-                multipart.Add(new StringContent(v.ToString()), item.Name);
+                case IDictionary<string, string> dictionary1:
+                {
+                    foreach (var subitem in dictionary1)
+                        multipart.Add(new StringContent(subitem.Value), item.Name + $"[{subitem.Key}]");
+                    break;
+                }
+                case IDictionary<string, byte[]> map:
+                {
+                    foreach (var subitem in map)
+                    {
+                        var content = new ByteArrayContent(subitem.Value);
+                        content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/octet-stream");
+                        multipart.Add(content, item.Name + $"[{subitem.Key}]");
+                    }
+
+                    break;
+                }
+                default:
+                    multipart.Add(new StringContent(v.ToString()), item.Name);
+                    break;
             }
         }
 
@@ -131,7 +142,7 @@ public class ApiClient
     /// <param name="request">The request parameters, or null if there are no parameters</param>
     /// <param name="type">Type of the response</param>
     /// <returns></returns>
-    internal async Task<object> SendRequest(string endpoint, HttpMethod verb, object request, Type type)
+    internal async Task<object?> SendRequest(string endpoint, HttpMethod verb, object request, Type type)
     {
         var requestUrl = ApiUrl.TrimEnd('/') + "/" + endpoint.TrimStart('/');
 
