@@ -1,11 +1,5 @@
-﻿using IPSClient;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using IPSClient.Objects.Pages;
+using IPSClient;
 using IPSClient.Objects.Downloads;
-using System.IO;
-using System.Threading.Tasks;
 
 namespace IPSConsole
 {

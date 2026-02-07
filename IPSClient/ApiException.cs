@@ -1,7 +1,4 @@
-﻿using IPSClient.Objects;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using IPSClient.Objects;
 
 namespace IPSClient
 {

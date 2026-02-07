@@ -1,7 +1,4 @@
-﻿using IPSClient.Objects.System;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using IPSClient.Objects.System;
 
 namespace IPSClient.Objects.Gallery
 {

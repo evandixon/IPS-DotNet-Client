@@ -1,7 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
 namespace IPSClient.Objects
 {
     public class PagedResponse<T>

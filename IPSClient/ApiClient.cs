@@ -1,17 +1,12 @@
-﻿using IPSClient.Objects;
+using IPSClient.Objects;
 using IPSClient.Objects.Downloads;
 using IPSClient.Objects.Forums;
 using IPSClient.Objects.Gallery;
 using IPSClient.Objects.Pages;
 using IPSClient.Objects.System;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace IPSClient
 {
