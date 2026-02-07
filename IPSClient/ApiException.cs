@@ -1,17 +1,8 @@
-﻿using IPSClient.Objects;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using IPSClient.Objects;
 
-namespace IPSClient
+namespace IPSClient;
+
+public class ApiException(ExceptionResponse response) : Exception
 {
-    public class ApiException : Exception
-    {
-        public ApiException(ExceptionResponse response)
-        {
-            Response = response;
-        }
-
-        public ExceptionResponse Response { get; set; }
-    }
+    public ExceptionResponse Response { get; set; } = response;
 }

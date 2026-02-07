@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+namespace IPSClient.Objects;
 
-namespace IPSClient.Objects
+public interface IPagedRequest
 {
-    public interface IPagedRequest
-    {
-        int? page { get; set; }
-    }
+    int? page { get; set; }
 }

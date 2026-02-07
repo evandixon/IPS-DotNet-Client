@@ -1,13 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+namespace IPSClient.Objects.System;
 
-namespace IPSClient.Objects.System
-{
-    public class NoPasswordException : ApiException
-    {
-        public NoPasswordException(ExceptionResponse response) : base(response)
-        {
-        }
-    }
-}
+public class NoPasswordException(ExceptionResponse response) : ApiException(response);

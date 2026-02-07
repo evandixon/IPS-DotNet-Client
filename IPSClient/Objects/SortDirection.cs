@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+namespace IPSClient.Objects;
 
-namespace IPSClient.Objects
+public enum SortDirection
 {
-    public enum SortDirection
-    {
-        Unspecified,
-        Ascending,
-        Descending
-    }
+    Unspecified = 0,
+    Ascending = 1,
+    Descending = 2,
 }

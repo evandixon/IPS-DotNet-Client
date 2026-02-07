@@ -1,18 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+namespace IPSClient.Objects.System;
 
-namespace IPSClient.Objects.System
+public class Field
 {
-    public class Field
-    {
-        public string name { get; set; }
-        public string value { get; set; }
+    public string name { get; set; }
+    public string value { get; set; }
 
-        public override string ToString()
-        {
-            return name + "=" + value;
-        }
-    }
-
+    public override string ToString() => $"{name}={value}";
 }
