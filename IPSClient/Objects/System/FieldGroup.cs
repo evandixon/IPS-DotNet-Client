@@ -1,13 +1,12 @@
-namespace IPSClient.Objects.System
-{
-    public class FieldGroup
-    {
-        public string name { get; set; }
-        public List<Field> fields { get; set; }
+namespace IPSClient.Objects.System;
 
-        public override string ToString()
-        {
-            return name;
-        }
+public class FieldGroup
+{
+    public string name { get; set; }
+    public List<Field> fields { get; set; }
+
+    public override string ToString()
+    {
+        return name;
     }
 }

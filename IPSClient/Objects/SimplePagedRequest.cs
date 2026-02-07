@@ -1,16 +1,15 @@
-namespace IPSClient.Objects
+namespace IPSClient.Objects;
+
+/// <summary>
+/// A simple request with a single `page` parameter
+/// </summary>
+public class SimplePagedRequest : IPagedRequest
 {
-    /// <summary>
-    /// A simple request with a single `page` parameter
-    /// </summary>
-    public class SimplePagedRequest : IPagedRequest
+
+    public SimplePagedRequest(int page)
     {
-
-        public SimplePagedRequest(int page)
-        {
-            this.page = page;
-        }
-
-        public int? page { get; set; }
+        this.page = page;
     }
+
+    public int? page { get; set; }
 }

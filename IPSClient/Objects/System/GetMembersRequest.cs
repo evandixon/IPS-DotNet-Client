@@ -1,9 +1,8 @@
-namespace IPSClient.Objects.System
+namespace IPSClient.Objects.System;
+
+public class GetMembersRequest : IPagedRequest
 {
-    public class GetMembersRequest : IPagedRequest
-    {
-        public int? page { get; set; }
-        public string sortBy { get; set; }
-        public SortDirection sortDir { get; set; } 
-    }
+    public int? page { get; set; }
+    public string sortBy { get; set; }
+    public SortDirection sortDir { get; set; } 
 }

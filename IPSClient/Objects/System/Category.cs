@@ -1,14 +1,13 @@
-namespace IPSClient.Objects.System
-{
-    public class Category
-    {
-        public int id { get; set; }
-        public string name { get; set; }
-        public string url { get; set; }
+namespace IPSClient.Objects.System;
 
-        public override string ToString()
-        {
-            return name;
-        }
+public class Category
+{
+    public int id { get; set; }
+    public string name { get; set; }
+    public string url { get; set; }
+
+    public override string ToString()
+    {
+        return name;
     }
 }

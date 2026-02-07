@@ -1,9 +1,8 @@
-namespace IPSClient.Objects
+namespace IPSClient.Objects;
+
+public enum SortDirection
 {
-    public enum SortDirection
-    {
-        Unspecified,
-        Ascending,
-        Descending
-    }
+    Unspecified,
+    Ascending,
+    Descending
 }

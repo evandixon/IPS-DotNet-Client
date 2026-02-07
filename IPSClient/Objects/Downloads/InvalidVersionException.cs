@@ -1,9 +1,8 @@
-namespace IPSClient.Objects.Downloads
+namespace IPSClient.Objects.Downloads;
+
+public class InvalidVersionException : ApiException
 {
-    public class InvalidVersionException : ApiException
+    public InvalidVersionException(ExceptionResponse response) : base(response)
     {
-        public InvalidVersionException(ExceptionResponse response) : base(response)
-        {
-        }
     }
 }

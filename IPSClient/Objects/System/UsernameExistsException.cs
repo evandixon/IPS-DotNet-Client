@@ -1,9 +1,8 @@
-namespace IPSClient.Objects.System
+namespace IPSClient.Objects.System;
+
+public class UsernameExistsException : ApiException
 {
-    public class UsernameExistsException : ApiException
+    public UsernameExistsException(ExceptionResponse response) : base(response)
     {
-        public UsernameExistsException(ExceptionResponse response) : base(response)
-        {
-        }
     }
 }

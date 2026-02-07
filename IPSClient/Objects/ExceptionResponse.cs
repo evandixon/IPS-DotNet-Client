@@ -1,8 +1,7 @@
-namespace IPSClient.Objects
+namespace IPSClient.Objects;
+
+public class ExceptionResponse
 {
-    public class ExceptionResponse
-    {
-        public string errorCode { get; set; }
-        public string errorMessage { get; set; }
-    }
+    public string errorCode { get; set; }
+    public string errorMessage { get; set; }
 }

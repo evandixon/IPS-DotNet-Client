@@ -1,9 +1,8 @@
-namespace IPSClient.Objects.System
+namespace IPSClient.Objects.System;
+
+public class NoPasswordException : ApiException
 {
-    public class NoPasswordException : ApiException
+    public NoPasswordException(ExceptionResponse response) : base(response)
     {
-        public NoPasswordException(ExceptionResponse response) : base(response)
-        {
-        }
     }
 }

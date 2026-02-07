@@ -1,9 +1,8 @@
-namespace IPSClient.Objects.System
+namespace IPSClient.Objects.System;
+
+public class InvalidIdException : ApiException
 {
-    public class InvalidIdException : ApiException
+    public InvalidIdException(ExceptionResponse response) : base(response)
     {
-        public InvalidIdException(ExceptionResponse response) : base(response)
-        {
-        }
     }
 }
